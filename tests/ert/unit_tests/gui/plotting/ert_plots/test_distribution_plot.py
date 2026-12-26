@@ -146,6 +146,22 @@ def test_that_distribution_plot_renders_without_error_for_all_plot_option_combin
         assert DEFAULT_GKDE_LABEL in y_labels
 
 
+@pytest.mark.parametrize("rug_plot", [False, True])
+def test_that_density_without_histogram_uses_custom_y_label(
+    single_ensemble: EnsembleObject,
+    varying_data_map: dict[EnsembleObject, pd.DataFrame],
+    rug_plot: bool,
+):
+    context = _make_context(
+        [single_ensemble], histogram=False, gkde_plot=True, rug_plot=rug_plot
+    )
+    context.setYLabel("Probability density")
+
+    figure = _plot(context, varying_data_map)
+
+    assert figure.axes[0].get_ylabel() == "Probability density"
+
+
 def test_that_one_rug_axis_is_created_per_ensemble_for_two_ensembles():
     ensembles = [_make_ensemble("ensemble_1"), _make_ensemble("ensemble_2")]
     data_map = {

@@ -194,11 +194,12 @@ class DistributionPlot:
         if self._gkde_plot:
             self._add_gkde_legend(plot_context.plotConfig())
         main_axes.set_xlabel(plot_context.plotConfig().x_label() or "Value")
-        if self._gkde_plot:
+        if self._gkde_plot and self._histogram:
             histogram_axes.set_ylabel(DEFAULT_HISTOGRAM_LABEL)
             main_axes.set_ylabel(DEFAULT_GKDE_LABEL)
         else:
-            set_ylabel_by_config(plot_context, main_axes, "Count")
+            main_axes.set_ylabel(DEFAULT_GKDE_LABEL if self._gkde_plot else "Count")
+            PlotTools.set_labels_for_axes_from_context(main_axes, plot_context)
 
         plot_context.plot_type = PlotType.BAR
 
@@ -334,12 +335,3 @@ class DistributionPlot:
                 label=label,
             ),
         )
-
-
-def set_ylabel_by_config(plot_context: PlotContext, axes: Axes, y_label: str) -> None:
-    config = plot_context.plotConfig()
-    if config.x_label() is None:
-        config.set_x_label("Value")
-    if config.y_label() is None:
-        config.set_y_label(y_label)
-    PlotTools.set_labels_for_axes_from_context(axes, plot_context)
